@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Prépare le dossier du dépôt PUBLIC « site d'orga » (build seulement, sans code source) dans ../orga-public.
 # Usage : bash scripts/preparer-orga-public.sh
-# Le site public de la course n'est pas copié : l'onglet « Site public » charge https://studnrun.fr.
+# Le site public de la course est indépendant de l'orga (autre hébergement, autre base) : rien n'en est copié ici.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=../orga-public
-VITE_URL_SITE_PUBLIC=https://studnrun.fr/ npm run build >/dev/null
+npm run build >/dev/null
 # Contrôle : aucune vraie clé secrète dans le build (clé « sb_secret_… » ou jeton de rôle service_role).
 python3 - <<'PY'
 import re,glob,base64,sys

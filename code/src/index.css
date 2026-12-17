@@ -519,8 +519,6 @@ ul.journal s { color: var(--muted) }
 .md th, .md td { overflow-wrap: normal; word-break: normal; min-width: 70px }
 
 /* ─── Site web (site public affiché dans le site d'orga) ─── */
-.cadre-site { display: block; width: 100%; height: calc(100dvh - 150px); min-height: 480px; border: 1px solid var(--line); border-radius: var(--r); background: #fff }
-@media (max-width: 640px) { .cadre-site { height: calc(100dvh - 190px); border-radius: 10px } }
 
 /* ─── Mon compte ─── */
 .moi-lien { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: inherit; text-decoration: none; padding: 6px; margin: -6px; border-radius: var(--r-s) }

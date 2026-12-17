@@ -22,7 +22,6 @@ import Sponsors from '../pages/Sponsors'
 import Equipe from '../pages/Equipe'
 import Parametres from '../pages/Parametres'
 import Mails from '../pages/Mails'
-import SiteWeb from '../pages/SiteWeb'
 import Compte from '../pages/Compte'
 import Contacts from '../pages/Contacts'
 import Materiel from '../pages/Materiel'
@@ -60,7 +59,6 @@ export const NAV: { groupe: string; items: [Page, string, string][] }[] = [
   ] },
   { groupe: 'Communication', items: [
     ['communication', 'Plan de com', 'Les publications prévues : réseaux, site, affiches, presse'],
-    ['web', 'Site public', 'Le site de la course, tel que le voient les coureurs'],
   ] },
   { groupe: 'Réglages', items: [
     ['evenement', 'Événement', 'Nom, date, lieu, objectifs : les infos utilisées partout'],
@@ -93,7 +91,6 @@ export default function Coque() {
       case 'reglement': return <Documents categorie="règlement" />
       case 'procedures': return <Documents categorie="procédure" />
       case 'site': return <Site />
-      case 'web': return <SiteWeb />
       case 'benevoles': return <Benevoles />
       case 'budget': return <Budget />
       case 'subventions': return <Subventions />

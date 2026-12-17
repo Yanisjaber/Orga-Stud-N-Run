@@ -52,7 +52,5 @@ l'ajoute à l'équipe et à l'organigramme (sans pôle). Le lien ne sert qu'une 
 Déploiement : `supabase functions deploy rejoindre --project-ref ymgmeaxiojflovcohfrh --use-api --no-verify-jwt`.
 Les scripts `scripts/inviter.mjs` et `scripts/lien-mot-de-passe.mjs` restent utilisables en secours.
 
-## Inscriptions et paiement HelloAsso
-Fonction `supabase/functions/inscription`, table `inscriptions`, dépôt privé `justificatifs` (migration `20261217120000_inscriptions.sql`).
-Brancher (une fois) : `bash scripts/brancher-helloasso.sh sandbox` (clés tapées au clavier, jamais stockées), puis `prod` avec la vraie clé une fois le compte HelloAsso validé.
-Le webhook HelloAsso est un filet de sécurité : la page de confirmation revérifie le paiement auprès de HelloAsso.
+## Inscriptions des coureurs
+Elles ne sont **pas gérées ici** : le site public de la course (studnrun.fr) a sa propre base PostgreSQL, son propre service d'inscription et son propre paiement HelloAsso, sur un autre hébergement. L'orga et le site public ne communiquent pas (aucune donnée, aucune fonction, aucun cadre partagé).
