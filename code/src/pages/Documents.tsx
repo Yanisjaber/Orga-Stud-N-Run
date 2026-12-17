@@ -1,4 +1,5 @@
 // Règlement et procédures : documents rédigés directement dans le site (Markdown simple).
+import { lienSur } from '../lib/lien'
 import { useEffect, useState } from 'react'
 import { useD } from '../lib/donnees'
 import { aCompleter } from '../lib/calculs'
@@ -64,7 +65,7 @@ export default function Documents({ categorie }: { categorie: 'règlement' | 'pr
                     <Pastille ton={tonStatut(cfg, doc.statut)}>{doc.statut}</Pastille>
                     {aCompleter(doc.contenu) > 0 && <span className="a-completer"><mark>{aCompleter(doc.contenu)}</mark> point(s) à compléter</span>}
                     <span className="muted petit">Modifié {ilya(doc.modifie_le)}{doc.modifie_par ? ' par ' + nomMembre(doc.modifie_par) : ''}</span>
-                    {doc.lien && <a className="petit" href={doc.lien} target="_blank" rel="noopener noreferrer"><Icone n="lien" t={14} /> Fichier lié</a>}
+                    {lienSur(doc.lien) && <a className="petit" href={lienSur(doc.lien)} target="_blank" rel="noopener noreferrer"><Icone n="lien" t={14} /> Fichier lié</a>}
                   </div>
                 </div>
                 <div className="rangee">

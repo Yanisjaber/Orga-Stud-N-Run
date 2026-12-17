@@ -1,3 +1,4 @@
+import { lienSur } from '../lib/lien'
 import { useD } from '../lib/donnees'
 import { avancement } from '../lib/calculs'
 import { dateLongue, heure } from '../lib/format'
@@ -41,7 +42,7 @@ export default function Site() {
               <span className="surtitre">{c}</span>
               {d.liens.filter(l => (l.categorie || 'Divers') === c).map(l => (
                 <div key={l.id} className="lien-carte">
-                  <a href={l.url} target="_blank" rel="noopener noreferrer"><Icone n="lien" t={16} /> {l.titre}</a>
+                  <a href={lienSur(l.url)} target="_blank" rel="noopener noreferrer"><Icone n="lien" t={16} /> {l.titre}</a>
                   <button className="icone-btn petit" onClick={() => ouvrir('liens', l.id)} aria-label="Modifier"><Icone n="crayon" t={14} /></button>
                 </div>
               ))}

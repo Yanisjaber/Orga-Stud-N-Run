@@ -100,11 +100,55 @@ function typeFichier(o: Uint8Array): { ext: string; mime: string } | null {
   return null
 }
 
+// ——— Anti-abus ———
+// Empreinte non réversible de l'adresse IP (sert seulement à limiter le débit ; supprimée avec l'inscription).
+async function empreinte(req: Request): Promise<string | null> {
+  const ip = (req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || '').split(',')[0].trim()
+  if (!ip) return null
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip + env('SUPABASE_SERVICE_ROLE_KEY')))
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
+const ILYA = (min: number) => new Date(Date.now() - min * 60_000).toISOString()
+
+// Supprime les inscriptions jamais payées (et leur justificatif) au bout de 24 h. Une inscription dont HelloAsso
+// confirme le paiement est conservée (reconcilier la marque « payée » d'abord).
+async function purger() {
+  const { data } = await db.from('inscriptions').select('id, statut, justificatif_chemin')
+    .in('statut', ['en_attente', 'annulee', 'abandonnee']).lt('cree_le', ILYA(24 * 60)).limit(25)
+  for (const l of data ?? []) {
+    try {
+      if (l.statut === 'en_attente' && (await reconcilier(l.id)) === 'payee') continue
+      if (l.justificatif_chemin) await db.storage.from('justificatifs').remove([l.justificatif_chemin])
+      await db.from('inscriptions').delete().eq('id', l.id).neq('statut', 'payee')
+    } catch (e) { console.error('purge', l.id, e) }
+  }
+}
+
+async function tropDeDemandes(ip: string | null, email: string): Promise<boolean> {
+  const depuis = ILYA(60)
+  if (ip) {
+    const { count } = await db.from('inscriptions').select('id', { count: 'exact', head: true }).eq('ip_hash', ip).gte('cree_le', depuis)
+    if ((count ?? 0) >= 6) return true
+  }
+  const { count: parMail } = await db.from('inscriptions').select('id', { count: 'exact', head: true }).ilike('email', email).neq('statut', 'payee').gte('cree_le', depuis)
+  if ((parMail ?? 0) >= 4) return true
+  const { count: total } = await db.from('inscriptions').select('id', { count: 'exact', head: true }).gte('cree_le', depuis)
+  return (total ?? 0) >= 300
+}
+
 async function creer(req: Request) {
   const f = await req.formData()
+  // Champ piège, invisible pour une personne : un robot le remplit.
+  if (String(f.get('site_web') ?? '').trim() !== '') return json({ erreur: 'Demande refusée.' }, 400)
   const v = validerChamps(f)
   if (!v.ok) return json(v, 400)
   const c = v.ok
+  const ip = await empreinte(req)
+  if (await tropDeDemandes(ip, c.email)) return json({ erreur: 'Trop de tentatives. Réessaie dans une heure.' }, 429)
+  // Nettoyage en arrière-plan (l'exécution continue après la réponse si la plateforme le permet).
+  const nettoyage = purger().catch(e => console.error(e))
+  ;(globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(nettoyage)
   const fichier = f.get('justificatif')
   if (!(fichier instanceof File) || fichier.size === 0) return json({ erreur: 'Ajoute ton justificatif étudiant.' }, 400)
   if (fichier.size > 5 * 1024 * 1024) return json({ erreur: 'Justificatif trop lourd : 5 Mo maximum.' }, 400)
@@ -125,7 +169,7 @@ async function creer(req: Request) {
 
   const { data: ins, error } = await db.from('inscriptions').insert({
     distance: c.distance, montant_centimes: PRIX, prenom: c.prenom, nom: c.nom, naissance: c.naissance, sexe: c.sexe, email: c.email,
-    telephone: c.tel || null, contact_urgence: c.urgence || null, ecole: c.ecole, titre: c.titre, numero_titre: c.numero, refus_affichage: c.refus,
+    telephone: c.tel || null, contact_urgence: c.urgence || null, ecole: c.ecole, titre: c.titre, numero_titre: c.numero, refus_affichage: c.refus, ip_hash: ip,
   }).select('id, suivi').single()
   if (error || !ins) { console.error(error); return json({ erreur: "L'inscription n'a pas pu être enregistrée." }, 500) }
 
